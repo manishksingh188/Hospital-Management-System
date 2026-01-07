@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Hospital Management</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/patient/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/patient/appointments.html">Book Appointment</a></li>
+                    <li><a href="/pages/patient/profile.html">My Profile</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Patient Dashboard</h1>
+            <p>Welcome! Manage your appointments and health records</p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-section">
+            <div class="dashboard-section-header">
+                <h2 class="dashboard-section-title">Quick Actions</h2>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <a href="/pages/patient/appointments.html" class="btn btn-primary btn-block">Book Appointment</a>
+                    <a href="/pages/patient/profile.html" class="btn btn-secondary btn-block">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script>
+        // Check authentication
+        if (!authService.isAuthenticated()) {
+            window.location.href = '/pages/auth/login.html';
+        }
+    </script>
+</body>
+</html>
+

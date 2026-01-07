@@ -1,0 +1,9 @@
+﻿# Ignore build and editor files
+target/
+*.class
+*.log
+.vscode/
+.idea/
+*.iml
+mvnw* 
+.DS_Store

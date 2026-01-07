@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/admin/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/admin/patients.html">Patients</a></li>
+                    <li><a href="/pages/admin/doctors.html">Doctors</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Patient Management</h1>
+            <p>View and manage all registered patients</p>
+        </div>
+
+        <!-- Patients Table -->
+        <div class="dashboard-section">
+            <div class="dashboard-section-header">
+                <h2 class="dashboard-section-title">All Patients</h2>
+                <div>
+                    <input 
+                        type="number" 
+                        id="pageSize" 
+                        class="form-control" 
+                        style="width: 100px; display: inline-block;"
+                        value="10"
+                        min="5"
+                        max="50"
+                    >
+                    <button class="btn btn-primary btn-sm" onclick="loadPatients()">Refresh</button>
+                </div>
+            </div>
+
+            <div id="loadingState" class="text-center" style="padding: 3rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Loading patients...</p>
+            </div>
+
+            <div id="patientsTable" class="hidden">
+                <div style="overflow-x: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Blood Group</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="changePage(-1)">Previous</button>
+                    <span id="pageInfo">Page 1</span>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="changePage(1)">Next</button>
+                </div>
+            </div>
+
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-icon">👤</div>
+                <div class="empty-state-title">No Patients Found</div>
+                <div class="empty-state-text">There are currently no patients registered.</div>
+            </div>
+
+            <div id="errorState" class="hidden" style="text-align: center; padding: 2rem; color: var(--danger-color);"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/admin-api.js"></script>
+    <script>
+        // Check authentication and role
+        if (!authService.isAuthenticated() || !authService.hasRole('ADMIN')) {
+            window.location.href = '/pages/auth/login.html';
+        }
+
+        let currentPage = 0;
+        const pageSize = 10;
+
+        async function loadPatients() {
+            const loadingState = document.getElementById('loadingState');
+            const patientsTable = document.getElementById('patientsTable');
+            const patientsTableBody = document.getElementById('patientsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const errorState = document.getElementById('errorState');
+            const pageSizeInput = document.getElementById('pageSize');
+            const size = parseInt(pageSizeInput.value) || 10;
+
+            loadingState.classList.remove('hidden');
+            patientsTable.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            try {
+                const patients = await adminAPI.getAllPatients(currentPage, size);
+
+                loadingState.classList.add('hidden');
+
+                if (!patients || patients.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                patientsTable.classList.remove('hidden');
+                patientsTableBody.innerHTML = patients.map(patient => `
+                    <tr>
+                        <td>${patient.id || '-'}</td>
+                        <td>${patient.name || patient.username || '-'}</td>
+                        <td>${patient.email || '-'}</td>
+                        <td>${patient.phone || '-'}</td>
+                        <td>${patient.bloodGroup || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="viewPatient(${patient.id})">View</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Update page info
+                document.getElementById('pageInfo').textContent = `Page ${currentPage + 1}`;
+                document.getElementById('prevBtn').disabled = currentPage === 0;
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                patientsTable.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorState.textContent = 'Failed to load patients. Please try again.';
+                Helpers.handleError(error, 'Failed to load patients');
+            }
+        }
+
+        function changePage(direction) {
+            if (direction < 0 && currentPage > 0) {
+                currentPage--;
+            } else if (direction > 0) {
+                currentPage++;
+            }
+            loadPatients();
+        }
+
+        function viewPatient(patientId) {
+            // In a real app, you'd navigate to a patient detail page
+            Helpers.showToast(`Viewing patient ${patientId}`, 'info');
+        }
+
+        // Load patients on page load
+        loadPatients();
+    </script>
+</body>
+</html>
+

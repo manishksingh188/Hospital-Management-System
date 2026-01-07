@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Patient Dashboard</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/patient/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/patient/appointments.html">Book Appointment</a></li>
+                    <li><a href="/pages/patient/profile.html">My Profile</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>My Profile</h1>
+            <p>View your personal information and medical records</p>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div id="loadingState" class="text-center" style="padding: 3rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Loading profile...</p>
+            </div>
+
+            <div id="profileContent" class="hidden">
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        <div>
+                            <h3 style="margin-bottom: 1rem;">Personal Information</h3>
+                            <p><strong>Name:</strong> <span id="patientName">-</span></p>
+                            <p><strong>Email:</strong> <span id="patientEmail">-</span></p>
+                            <p><strong>Phone:</strong> <span id="patientPhone">-</span></p>
+                            <p><strong>Blood Group:</strong> <span id="patientBloodGroup">-</span></p>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 1rem;">Medical Information</h3>
+                            <p><strong>Date of Birth:</strong> <span id="patientDob">-</span></p>
+                            <p><strong>Gender:</strong> <span id="patientGender">-</span></p>
+                            <p><strong>Address:</strong> <span id="patientAddress">-</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorState" class="hidden" style="text-align: center; padding: 2rem; color: var(--danger-color);"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/patient-api.js"></script>
+    <script>
+        // Check authentication
+        if (!authService.isAuthenticated()) {
+            window.location.href = '/pages/auth/login.html';
+        }
+
+        // Load patient profile
+        async function loadProfile() {
+            const loadingState = document.getElementById('loadingState');
+            const profileContent = document.getElementById('profileContent');
+            const errorState = document.getElementById('errorState');
+
+            try {
+                const profile = await patientAPI.getProfile();
+
+                loadingState.classList.add('hidden');
+                profileContent.classList.remove('hidden');
+
+                // Populate profile data
+                document.getElementById('patientName').textContent = profile.name || profile.username || '-';
+                document.getElementById('patientEmail').textContent = profile.email || '-';
+                document.getElementById('patientPhone').textContent = profile.phone || '-';
+                document.getElementById('patientBloodGroup').textContent = profile.bloodGroup || '-';
+                document.getElementById('patientDob').textContent = profile.dateOfBirth ? Helpers.formatDate(profile.dateOfBirth) : '-';
+                document.getElementById('patientGender').textContent = profile.gender || '-';
+                document.getElementById('patientAddress').textContent = profile.address || '-';
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                profileContent.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorState.textContent = 'Failed to load profile. Please try again.';
+                Helpers.handleError(error, 'Failed to load profile');
+            }
+        }
+
+        // Load profile on page load
+        loadProfile();
+    </script>
+</body>
+</html>
+

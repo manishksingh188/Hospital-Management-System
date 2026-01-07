@@ -1,0 +1,14 @@
+# gitleaks allowlist configuration (scoped to specific example files)
+# This file relaxes a few known benign patterns used in example files and redaction notes.
+
+# Allow only explicit placeholder assignments in specific example files and docs to avoid false positives.
+[[allowlist]]
+description = "Allow placeholder env var assignments in example files and documented configs"
+regex = "(GOOGLE_CLIENT_ID=|GOOGLE_CLIENT_SECRET=|DB_PASSWORD=|JWT_SECRET=|YOUR_CLIENT_ID|YOUR_CLIENT_SECRET)"
+paths = [".env.example","replace-secrets.txt","README.md","OAUTH2_CONFIGURATION_REFERENCE.md","OAUTH2_SETUP_README.md","OAUTH2_IMPLEMENTATION_SUMMARY.md"]
+
+[[allowlist]]
+description = "Ignore replace-secrets.txt (it contains only redaction notes)"
+paths = ["replace-secrets.txt"]
+
+# IMPORTANT: Do not add broad regex that could mask real secrets. Keep allowlists scoped to example files only.

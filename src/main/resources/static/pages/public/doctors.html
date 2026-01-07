@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Doctors - Hospital Management</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/pages/public/doctors.html">Doctors</a></li>
+                    <li><a href="/pages/auth/login.html" class="btn btn-secondary">Login</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 1rem;">
+        <div class="dashboard-header">
+            <h1>Our Doctors</h1>
+            <p>Meet our experienced medical professionals</p>
+        </div>
+
+        <div id="doctorsContainer" class="card">
+            <div id="loadingState" class="text-center" style="padding: 3rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Loading doctors...</p>
+            </div>
+
+            <div id="doctorsList" class="hidden" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;"></div>
+
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-icon">👨‍⚕️</div>
+                <div class="empty-state-title">No Doctors Available</div>
+                <div class="empty-state-text">There are currently no doctors available.</div>
+            </div>
+
+            <div id="errorState" class="hidden" style="text-align: center; padding: 2rem; color: var(--danger-color);"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/api/public-api.js"></script>
+    <script>
+        async function loadDoctors() {
+            const loadingState = document.getElementById('loadingState');
+            const doctorsList = document.getElementById('doctorsList');
+            const emptyState = document.getElementById('emptyState');
+            const errorState = document.getElementById('errorState');
+
+            try {
+                const doctors = await publicAPI.getAllDoctors();
+
+                // Hide loading
+                loadingState.classList.add('hidden');
+                errorState.classList.add('hidden');
+
+                if (!doctors || doctors.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                // Show doctors
+                doctorsList.classList.remove('hidden');
+                doctorsList.innerHTML = doctors.map(doctor => `
+                    <div class="card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 0.5rem;">${doctor.name || 'Dr. ' + doctor.username}</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            ${doctor.department || 'General Medicine'}
+                        </p>
+                        ${doctor.specialization ? `<p style="margin-bottom: 0.5rem;"><strong>Specialization:</strong> ${doctor.specialization}</p>` : ''}
+                        ${doctor.experience ? `<p style="margin-bottom: 0.5rem;"><strong>Experience:</strong> ${doctor.experience} years</p>` : ''}
+                        ${doctor.email ? `<p style="margin-bottom: 0;"><strong>Email:</strong> ${doctor.email}</p>` : ''}
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                doctorsList.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorState.textContent = 'Failed to load doctors. Please try again later.';
+                Helpers.handleError(error, 'Failed to load doctors');
+            }
+        }
+
+        // Load doctors on page load
+        loadDoctors();
+    </script>
+</body>
+</html>
+

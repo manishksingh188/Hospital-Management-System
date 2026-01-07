@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Patient Dashboard</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/patient/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/patient/appointments.html">Book Appointment</a></li>
+                    <li><a href="/pages/patient/profile.html">My Profile</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Book Appointment</h1>
+            <p>Schedule an appointment with a doctor</p>
+        </div>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <form id="appointmentForm">
+                <div class="form-group">
+                    <label for="doctorId" class="form-label">Doctor</label>
+                    <select id="doctorId" name="doctorId" class="form-control form-select" required>
+                        <option value="">Select a doctor...</option>
+                    </select>
+                    <span class="form-error" id="doctorIdError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="appointmentDate" class="form-label">Appointment Date</label>
+                    <input 
+                        type="datetime-local" 
+                        id="appointmentDate" 
+                        name="appointmentDate" 
+                        class="form-control" 
+                        required
+                    >
+                    <span class="form-error" id="appointmentDateError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="reason" class="form-label">Reason for Visit</label>
+                    <textarea 
+                        id="reason" 
+                        name="reason" 
+                        class="form-control" 
+                        rows="4"
+                        placeholder="Describe the reason for your appointment"
+                        required
+                    ></textarea>
+                    <span class="form-error" id="reasonError"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+                    Book Appointment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/public-api.js"></script>
+    <script src="/js/api/patient-api.js"></script>
+    <script>
+        // Check authentication
+        if (!authService.isAuthenticated()) {
+            window.location.href = '/pages/auth/login.html';
+        }
+
+        // Load doctors for dropdown
+        async function loadDoctors() {
+            try {
+                const doctors = await publicAPI.getAllDoctors();
+                const doctorSelect = document.getElementById('doctorId');
+                
+                doctors.forEach(doctor => {
+                    const option = document.createElement('option');
+                    option.value = doctor.id;
+                    option.textContent = `${doctor.name || doctor.username} - ${doctor.department || 'General'}`;
+                    doctorSelect.appendChild(option);
+                });
+            } catch (error) {
+                Helpers.handleError(error, 'Failed to load doctors');
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const appointmentData = {
+                doctorId: parseInt(document.getElementById('doctorId').value),
+                appointmentTime: document.getElementById('appointmentDate').value,
+                reason: document.getElementById('reason').value.trim()
+            };
+
+            // Clear errors
+            document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+
+            // Validation
+            let isValid = true;
+            if (!appointmentData.doctorId) {
+                document.getElementById('doctorIdError').textContent = 'Please select a doctor';
+                isValid = false;
+            }
+            if (!appointmentData.appointmentTime) {
+                document.getElementById('appointmentDateError').textContent = 'Please select a date and time';
+                isValid = false;
+            }
+            if (!appointmentData.reason) {
+                document.getElementById('reasonError').textContent = 'Please provide a reason for the appointment';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Booking...';
+
+            try {
+                const response = await patientAPI.createAppointment(appointmentData);
+                Helpers.showToast('Appointment booked successfully!', 'success');
+                
+                // Reset form
+                document.getElementById('appointmentForm').reset();
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    window.location.href = '/pages/patient/dashboard.html';
+                }, 1500);
+
+            } catch (error) {
+                Helpers.handleError(error, 'Failed to book appointment');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Book Appointment';
+            }
+        });
+
+        // Load doctors on page load
+        loadDoctors();
+    </script>
+</body>
+</html>
+

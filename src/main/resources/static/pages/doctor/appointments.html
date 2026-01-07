@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - Doctor Dashboard</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/doctor/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/doctor/appointments.html">My Appointments</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>My Appointments</h1>
+            <p>View and manage your scheduled appointments</p>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="dashboard-section-header">
+                <h2 class="dashboard-section-title">Scheduled Appointments</h2>
+                <button class="btn btn-primary btn-sm" onclick="loadAppointments()">Refresh</button>
+            </div>
+
+            <div id="loadingState" class="text-center" style="padding: 3rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Loading appointments...</p>
+            </div>
+
+            <div id="appointmentsList" class="hidden"></div>
+
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-icon">📅</div>
+                <div class="empty-state-title">No Appointments</div>
+                <div class="empty-state-text">You don't have any scheduled appointments yet.</div>
+            </div>
+
+            <div id="errorState" class="hidden" style="text-align: center; padding: 2rem; color: var(--danger-color);"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/doctor-api.js"></script>
+    <script>
+        // Check authentication and role
+        if (!authService.isAuthenticated() || (!authService.hasRole('DOCTOR') && !authService.hasRole('ADMIN'))) {
+            window.location.href = '/pages/auth/login.html';
+        }
+
+        async function loadAppointments() {
+            const loadingState = document.getElementById('loadingState');
+            const appointmentsList = document.getElementById('appointmentsList');
+            const emptyState = document.getElementById('emptyState');
+            const errorState = document.getElementById('errorState');
+
+            loadingState.classList.remove('hidden');
+            appointmentsList.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            try {
+                const appointments = await doctorAPI.getAppointments();
+
+                loadingState.classList.add('hidden');
+
+                if (!appointments || appointments.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                appointmentsList.classList.remove('hidden');
+                appointmentsList.innerHTML = appointments.map(apt => `
+                    <div class="card" style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">${apt.patientName || 'Patient'}</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                    <strong>Date:</strong> ${Helpers.formatDateTime(apt.appointmentDate || apt.date)}
+                                </p>
+                                ${apt.reason ? `<p style="margin-bottom: 0.5rem;"><strong>Reason:</strong> ${apt.reason}</p>` : ''}
+                                ${apt.status ? `<p style="margin-bottom: 0;"><strong>Status:</strong> <span style="text-transform: capitalize;">${apt.status}</span></p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                appointmentsList.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorState.textContent = 'Failed to load appointments. Please try again.';
+                Helpers.handleError(error, 'Failed to load appointments');
+            }
+        }
+
+        // Load appointments on page load
+        loadAppointments();
+    </script>
+</body>
+</html>
+

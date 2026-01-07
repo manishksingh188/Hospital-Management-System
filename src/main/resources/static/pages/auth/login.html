@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hospital Management</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome Back</h1>
+                <p>Sign in to your account to continue</p>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-control" 
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                    <span class="form-error" id="emailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+                    <span class="form-error" id="passwordError"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <!-- OAuth2 login disabled -->
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/pages/auth/signup.html">Sign up</a></p>
+                <p><a href="/index.html">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/auth-api.js"></script>
+    <script>
+        // Redirect if already logged in
+        if (authService.isAuthenticated()) {
+            authService.redirectByRole();
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+
+            // Clear previous errors
+            emailError.textContent = '';
+            passwordError.textContent = '';
+
+            // Validation
+            if (!email) {
+                emailError.textContent = 'Email is required';
+                return;
+            }
+
+            if (!password) {
+                passwordError.textContent = 'Password is required';
+                return;
+            }
+
+            // Disable button and show loading
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing in...';
+
+            try {
+                const response = await authAPI.login(email, password);
+                
+                // Store token and user data
+                if (response?.jwt) {
+                    authService.setToken(response.jwt);
+                }
+                
+                authService.setUserData({
+                    id: response?.userId,
+                    username: response?.username,
+                    roles: response?.roles || []
+                });
+
+                Helpers.showToast('Login successful!', 'success');
+                
+                // Redirect based on role
+                setTimeout(() => {
+                    authService.redirectByRole();
+                }, 500);
+
+            } catch (error) {
+                Helpers.handleError(error, 'Login failed. Please check your credentials.');
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        });
+
+        // OAuth2 login is disabled in this build; remove this code to re-enable.
+        // window.loginWithOAuth = null;
+    </script>
+</body>
+</html>
+

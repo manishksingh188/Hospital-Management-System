@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Hospital Management</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/pages/admin/dashboard.html">Dashboard</a></li>
+                    <li><a href="/pages/admin/patients.html">Patients</a></li>
+                    <li><a href="/pages/admin/doctors.html">Doctors</a></li>
+                    <li><button class="btn btn-danger btn-sm" onclick="authService.logout()">Logout</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard</h1>
+            <p>Manage hospital operations and resources</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Total Patients</div>
+                    <div class="stat-card-icon primary">👤</div>
+                </div>
+                <div class="stat-card-value" id="totalPatients">-</div>
+                <div class="stat-card-change">All registered patients</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Total Doctors</div>
+                    <div class="stat-card-icon success">👨‍⚕️</div>
+                </div>
+                <div class="stat-card-value" id="totalDoctors">-</div>
+                <div class="stat-card-change">Active doctors</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Appointments</div>
+                    <div class="stat-card-icon warning">📅</div>
+                </div>
+                <div class="stat-card-value" id="totalAppointments">-</div>
+                <div class="stat-card-change">Scheduled appointments</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-section">
+            <div class="dashboard-section-header">
+                <h2 class="dashboard-section-title">Quick Actions</h2>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <a href="/pages/admin/patients.html" class="btn btn-primary btn-block">View All Patients</a>
+                    <a href="/pages/admin/doctors.html" class="btn btn-success btn-block">Onboard New Doctor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script src="/js/api/admin-api.js"></script>
+    <script>
+        // Check authentication and role
+        if (!authService.isAuthenticated() || !authService.hasRole('ADMIN')) {
+            window.location.href = '/pages/auth/login.html';
+        }
+
+        // Load dashboard stats
+        async function loadStats() {
+            try {
+                // Load patients count
+                const patients = await adminAPI.getAllPatients(0, 1);
+                document.getElementById('totalPatients').textContent = patients.length > 0 ? 'Loading...' : '0';
+                
+                // For now, set placeholder values
+                // In a real app, you'd have endpoints for these stats
+                document.getElementById('totalPatients').textContent = '-';
+                document.getElementById('totalDoctors').textContent = '-';
+                document.getElementById('totalAppointments').textContent = '-';
+            } catch (error) {
+                Helpers.handleError(error, 'Failed to load dashboard statistics');
+            }
+        }
+
+        // Load stats on page load
+        loadStats();
+    </script>
+</body>
+</html>
+

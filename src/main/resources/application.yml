@@ -1,0 +1,34 @@
+# spring:
+#   security.oauth2.client:
+#     provider:
+#       twitter:
+#         authorization-uri: https://twitter.com/i/oauth2/authorize
+#         token-uri: https://api.twitter.com/2/oauth2/token
+#         user-info-uri: https://api.twitter.com/2/users/me
+#         user-name-attribute: id
+#
+#     registration:
+#      # OAuth2 credentials disabled - configure valid credentials to enable
+#      # google:
+#      #   client-id: YOUR_GOOGLE_CLIENT_ID
+#      #   client-secret: YOUR_GOOGLE_CLIENT_SECRET
+#      #   redirect-uri: "{baseUrl}/login/oauth2/code/google"
+#      #   scope:
+#      #     - openid
+#      #     - profile
+#      #     - email
+#      #   client-name: Google
+#      # github:
+#      #   client-id: YOUR_GITHUB_CLIENT_ID
+#      #   client-secret: YOUR_GITHUB_CLIENT_SECRET
+#      twitter:
+#        client-id: asdlfjasldf
+#        client-secret: asldfjalsdfj
+#        redirect-uri: "{baseUrl}/login/oauth2/code/twitter"
+#        authorization-grant-type: authorization_code
+#        scope:
+#          - tweet.read
+#          - users.read
+#          - offline.access
+#        client-name: Twitter
+#        provider: twitter

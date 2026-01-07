@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Sign-in</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="text-align: center;">
+            <div class="auth-header">
+                <h1>Signing you in...</h1>
+                <p>Please wait while we finalize your login.</p>
+            </div>
+            <div class="spinner" style="margin: 2rem auto;"></div>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script>
+        (function handleOAuthCallback() {
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('token');
+            const userId = params.get('userId');
+            const username = params.get('username');
+            const rolesParam = params.get('roles') || '';
+            const roles = rolesParam
+                .split(',')
+                .map(role => role.trim())
+                .filter(Boolean);
+
+            if (!token || !userId) {
+                Helpers.showToast('OAuth2 login failed. Please try again.', 'error');
+                setTimeout(() => {
+                    window.location.href = '/pages/auth/login.html';
+                }, 1500);
+                return;
+            }
+
+            authService.setToken(token);
+            authService.setUserData({
+                id: Number(userId),
+                username,
+                roles
+            });
+
+            Helpers.showToast('Login successful!', 'success');
+
+            setTimeout(() => {
+                authService.redirectByRole();
+            }, 800);
+        })();
+    </script>
+</body>
+</html>
+

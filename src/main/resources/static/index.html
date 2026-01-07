@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5rem 1rem;
+            text-align: center;
+        }
+        .hero h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .features {
+            padding: 4rem 1rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="/index.html" class="navbar-brand">🏥 Hospital Management</a>
+                <ul class="navbar-nav">
+                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/pages/public/doctors.html">Doctors</a></li>
+                    <li><a href="/pages/auth/login.html" class="btn btn-secondary">Login</a></li>
+                    <li><a href="/pages/auth/signup.html" class="btn btn-primary">Sign Up</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Welcome to Hospital Management System</h1>
+            <p>Streamline your hospital operations with our comprehensive management solution</p>
+            <div>
+                <a href="/pages/auth/login.html" class="btn btn-primary btn-lg">Get Started</a>
+                <a href="/pages/public/doctors.html" class="btn btn-secondary btn-lg" style="margin-left: 1rem; background: rgba(255,255,255,0.2); color: white;">View Doctors</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="text-center">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍⚕️</div>
+                    <h3>Doctor Management</h3>
+                    <p>Manage doctor profiles, schedules, and appointments efficiently</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>Patient Management</h3>
+                    <p>Comprehensive patient records and appointment booking system</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>Appointment Scheduling</h3>
+                    <p>Easy appointment booking and management for patients and doctors</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Secure Access</h3>
+                    <p>Role-based access control for admin, doctors, and patients</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Doctors are shown on the dedicated doctors page. -->
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/helpers.js"></script>
+    <script src="/js/services/auth-service.js"></script>
+    <script>
+        // Check if user is already logged in and redirect
+        if (authService.isAuthenticated()) {
+            authService.redirectByRole();
+        }
+    </script>
+</body>
+</html>
+
