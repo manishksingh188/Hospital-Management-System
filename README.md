@@ -25,3 +25,37 @@ Spring Boot Project to teach Spring Boot Data JPA with real-world Project (Hospi
 ---
 
 For detailed incident steps and optional developer-local scanning tools, see `SECURITY.md` and `OAUTH2_SETUP_README.md`.
+
+---
+
+## Quick Start ✅
+
+1. Requirements
+   - Java 21
+   - Maven (the project includes Maven wrapper so Maven is optional)
+   - MySQL running locally (DB name: `hospitalDB`) or use Docker (example below)
+
+2. Set DB password (Windows PowerShell example)
+
+   - Temporary (current shell only):
+     - $env:DB_PASSWORD='your_mysql_root_password'
+     - $env:SPRING_DATASOURCE_PASSWORD='your_mysql_root_password'
+
+   - Persistent (Windows):
+     - setx DB_PASSWORD "your_mysql_root_password"
+     - setx SPRING_DATASOURCE_PASSWORD "your_mysql_root_password"
+
+3. Start MySQL via Docker (quick):
+
+   - docker run --name hospital-mysql -e MYSQL_ROOT_PASSWORD=my-secret-pw -e MYSQL_DATABASE=hospitalDB -p 3306:3306 -d mysql:8
+
+4. Run the app locally (Windows PowerShell):
+
+   - .\mvnw.cmd spring-boot:run
+
+5. Visit the app
+   - http://localhost:8080
+
+---
+
+If you want CI to run tests instead of skipping them, tell me and I'll update the workflow to run `mvn -B test` (recommended for CI).
